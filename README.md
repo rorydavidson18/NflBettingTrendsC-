@@ -33,13 +33,15 @@ The pattern used throughout: **Entity** (EF Core model) → **Service behind an 
 
 Each bet is tied to the signed-in user's Entra object ID (`Oid`), read from their auth claims server-side — never trusted from client input.
 
-**Azure Functions — Timer Trigger** — `NightlyPublishUserOids` runs once a night on a NCRONTAB schedule (`0 0 2 * * *`, pinned to Eastern time via the `TZ` app setting) and publishes one message per user who has an open bet.
+**Azure Functions — Timer Trigger** — `NightlyPublishUserOids` runs once a night on a NCRONTAB schedule (`0 0 2 * * *`, which is 02:00 UTC: 9 pm EST / 10 pm EDT the previous evening) and publishes one message per user who has an open bet.
 
 **Azure Service Bus** — a queue (`game-results`) decouples "figure out who needs settling" from "go settle them." The timer function is the producer; a second function is the consumer, so a spike or slow settlement run never blocks the nightly scan.
 
 **Azure Functions — Service Bus Trigger** — `ProcessGameResult` picks up each queued message, loads that user's bets (joined with their games and teams), and recalculates each bet's profit or loss (stored in `Payout`) from the final score, the spread taken on the bet (or the game's spread for older bets without one), and the bet's odds and side — leaving unplayed games at 0.
 
-**Function App hosting** — `NflBettingTrends.Functions` deploys to its own Azure Function App on a Linux Consumption plan (pay-per-execution), completely separate from the web app's App Service. Background jobs run independently of web traffic and don't share compute with the site.
+**Function App hosting** — `NflBettingTrends.Functions` targets .NET 10 and deploys to its own Azure Function App on a Flex Consumption plan (pay-per-execution), completely separate from the web app's App Service. Background jobs run independently of web traffic and don't share compute with the site.
+
+> **Not moved yet.** Azure still runs the old app, `nfl-betting-nightly-func`, on Linux Consumption with .NET 9, which can't run this code. Follow the [migration runbook](docs/functions-flex-migration.md) before publishing.
 
 ## Project structure
 
@@ -80,5 +82,5 @@ The web app and the Function App are deployed independently, to separate Azure r
 cd NflBettingTrends && bash deploy.sh
 
 # Functions -> Azure Function App
-cd NflBettingTrends.Functions && func azure functionapp publish <function-app-name>
+cd NflBettingTrends.Functions && func azure functionapp publish nfl-betting-nightly-flex
 ```
