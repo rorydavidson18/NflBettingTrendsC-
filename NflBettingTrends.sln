@@ -6,6 +6,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NflBettingTrends.Shared", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NflBettingTrends.Functions", "NflBettingTrends.Functions\NflBettingTrends.Functions.csproj", "{B3BADA0D-4062-4D31-AFAD-88A214FCDC06}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NflBettingTrends.Tests", "NflBettingTrends.Tests\NflBettingTrends.Tests.csproj", "{38C333A2-8303-4738-BD8D-7393A4A673C0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -52,6 +54,18 @@ Global
 		{B3BADA0D-4062-4D31-AFAD-88A214FCDC06}.Release|x64.Build.0 = Release|Any CPU
 		{B3BADA0D-4062-4D31-AFAD-88A214FCDC06}.Release|x86.ActiveCfg = Release|Any CPU
 		{B3BADA0D-4062-4D31-AFAD-88A214FCDC06}.Release|x86.Build.0 = Release|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Debug|x64.Build.0 = Debug|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Debug|x86.Build.0 = Debug|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Release|x64.ActiveCfg = Release|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Release|x64.Build.0 = Release|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Release|x86.ActiveCfg = Release|Any CPU
+		{38C333A2-8303-4738-BD8D-7393A4A673C0}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

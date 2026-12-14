@@ -22,8 +22,9 @@ public class UserBetsService : IUserBetsService
             BetSize = model.BetSize,
             Odds = model.Odds,
             GameId = model.GameId,
-            Payout = 0 - model.BetSize,
-            TeamId = model.TeamId
+            Payout = 0,
+            TeamId = model.TeamId,
+            Spread = model.Spread
         };
 
         dbContext.UserBets.Add(entity);

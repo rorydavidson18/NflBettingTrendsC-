@@ -27,10 +27,22 @@ public class GameResultsProcessor : IGameResultsProcessor
 
             if (game.HomeScore == 0 && game.AwayScore == 0)
             {
+                // Not played yet, so nothing has been won or lost.
+                userBet.Payout = 0;
                 continue;
             }
 
-            var spreadResult = game.SpreadResult;
+            var pickedHome = userBet.TeamId == game.HomeTeamId;
+
+            if (!pickedHome && userBet.TeamId != game.AwayTeamId)
+            {
+                continue;
+            }
+
+            var margin = pickedHome
+                ? game.HomeScore - game.AwayScore
+                : game.AwayScore - game.HomeScore;
+            var spreadResult = margin + userBet.EffectiveSpread;
 
             if (spreadResult == 0)
             {
@@ -38,29 +50,24 @@ public class GameResultsProcessor : IGameResultsProcessor
             }
             else if (spreadResult > 0)
             {
-                if (userBet.TeamId == game.HomeTeamId)
-                {
-                    userBet.Payout = CalculatePayout(userBet.BetSize, userBet.Odds);
-                }
+                userBet.Payout = CalculateProfit(userBet.BetSize, userBet.Odds);
             }
             else
             {
-                if (userBet.TeamId == game.AwayTeamId)
-                {
-                    userBet.Payout = CalculatePayout(userBet.BetSize, userBet.Odds);
-                }
+                userBet.Payout = -userBet.BetSize;
             }
         }
 
         await dbContext.SaveChangesAsync();
     }
 
-    private static decimal CalculatePayout(decimal betSize, double odds)
+    // Winnings only; the returned stake is not profit.
+    private static decimal CalculateProfit(decimal betSize, double odds)
     {
         var oddsDecimal = (decimal)odds;
 
         return odds < 0
-            ? betSize + betSize * (100m / Math.Abs(oddsDecimal))
-            : betSize + betSize * (oddsDecimal / 100m);
+            ? betSize * (100m / Math.Abs(oddsDecimal))
+            : betSize * (oddsDecimal / 100m);
     }
 }

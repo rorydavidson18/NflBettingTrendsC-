@@ -20,10 +20,20 @@ public class UserBetEntity
     [ForeignKey("GameId")] 
     public GameEntity Game { get; set; } = null!;
     
+    // Net profit or loss: winnings on a win, minus the stake on a loss, 0 for a push or an unplayed game.
     public decimal Payout { get; set; }
+
+    // The line taken on the picked team, as shown on the bet slip: -3 means that team gave 3 points.
+    // Null on bets placed before the line was recorded.
+    public double? Spread { get; set; }
 
     public long? TeamId { get; set; }
 
     [ForeignKey("TeamId")] 
     public TeamEntity? Team { get; set; } = null!;
+
+    // The line this bet is graded on. Without a recorded one, falls back to the game's (home team) line.
+    // Requires Game to be loaded.
+    [NotMapped]
+    public double EffectiveSpread => Spread ?? (TeamId == Game.HomeTeamId ? Game.Spread : -Game.Spread);
 }

@@ -14,4 +14,8 @@ public class UserBetInsertModel
 
     [Range(1, 50, ErrorMessage = "TeamId must reference a valid team")]
     public long TeamId { get; set; }
+
+    [Required(ErrorMessage = "Enter the spread you took")]
+    [Range(-60, 60, ErrorMessage = "Spread must be between -60 and 60")]
+    public double? Spread { get; set; }
 }

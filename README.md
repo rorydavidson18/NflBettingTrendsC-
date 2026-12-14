@@ -37,7 +37,7 @@ Each bet is tied to the signed-in user's Entra object ID (`Oid`), read from thei
 
 **Azure Service Bus** — a queue (`game-results`) decouples "figure out who needs settling" from "go settle them." The timer function is the producer; a second function is the consumer, so a spike or slow settlement run never blocks the nightly scan.
 
-**Azure Functions — Service Bus Trigger** — `ProcessGameResult` picks up each queued message, loads that user's bets (joined with their games and teams), and recalculates `Payout` from the final score, the spread, and the bet's odds and side — skipping any game that hasn't been played yet.
+**Azure Functions — Service Bus Trigger** — `ProcessGameResult` picks up each queued message, loads that user's bets (joined with their games and teams), and recalculates each bet's profit or loss (stored in `Payout`) from the final score, the spread taken on the bet (or the game's spread for older bets without one), and the bet's odds and side — leaving unplayed games at 0.
 
 **Function App hosting** — `NflBettingTrends.Functions` deploys to its own Azure Function App on a Linux Consumption plan (pay-per-execution), completely separate from the web app's App Service. Background jobs run independently of web traffic and don't share compute with the site.
 
@@ -54,6 +54,7 @@ NflBettingTrends/
 │   ├── Data/                    # NflDbContext
 │   ├── Interfaces/ & Services/  # IUserBetsService, IServiceBusService, IGameResultsProcessor
 │   └── Models/                  # DTOs (insert models, Service Bus message shape)
+├── NflBettingTrends.Tests/      # xUnit tests (bet grading and saving, in-memory SQLite)
 ├── NflBettingTrends.Functions/  # Azure Functions (isolated worker)
 │   └── Functions/               # NightlyFunction (timer), GameResultsFunction (Service Bus)
 └── NflBettingTrends.sln
@@ -64,6 +65,11 @@ NflBettingTrends/
 1. Set your Azure SQL and Service Bus connection strings in `NflBettingTrends/appsettings.Development.json` and `NflBettingTrends.Functions/local.settings.json`.
 2. Web app: `dotnet run --project NflBettingTrends/NflBettingTrends.csproj`
 3. Functions app (requires [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local)): `func start` from inside `NflBettingTrends.Functions/`
+4. Tests (no Azure connection needed): `dotnet test NflBettingTrends.Tests`
+
+## Database changes
+
+The schema is managed by hand. Run new scripts from `NflBettingTrends.Shared/Data/Scripts/` against the database before deploying the code that needs them.
 
 ## Deployment
 

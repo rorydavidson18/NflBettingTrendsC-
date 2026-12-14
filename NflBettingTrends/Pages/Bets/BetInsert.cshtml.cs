@@ -55,24 +55,18 @@ public class BetInsert : PageModel
             try
             {
                 await userBetsService.InsertUserBet(Bet, oid);
-                Message = "Bet successfully placed";
-                Bet = new UserBetInsertModel();
-                ModelState.Clear();
+                TempData["Success"] = "Bet saved successfully!";
+                return RedirectToPage("/Bets/BetInsert");
             }
             catch (DbUpdateException)
             {
                 Message = "Could not place bet — GameId does not match an existing game.";
             }
         }
-        else
-        {
-            await LoadTeams();
-        }
 
         Bets = await userBetsService.GetUserBets(oid);
-
-        TempData["Success"] = "Bet saved successfully!";
-        return RedirectToPage("/Bets/BetInsert");
+        await LoadTeams();
+        return Page();
     }
 
     public async Task LoadTeams()
@@ -93,7 +87,8 @@ public class BetInsert : PageModel
                 Value = g.Id.ToString(),
                 Text = $"{g.Date:MM/dd/yyyy} — {g.HomeTeam.Abbreviation} vs {g.AwayTeam.Abbreviation}",
                 HomeTeamId = g.HomeTeamId.ToString(),
-                AwayTeamId = g.AwayTeamId.ToString()
+                AwayTeamId = g.AwayTeamId.ToString(),
+                Spread = g.Spread
             })
             .ToList();
     }

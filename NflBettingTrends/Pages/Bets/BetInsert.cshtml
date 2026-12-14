@@ -19,7 +19,8 @@
                     {
                         <option value="@g.Value"
                                 data-home="@g.HomeTeamId"
-                                data-away="@g.AwayTeamId">
+                                data-away="@g.AwayTeamId"
+                                data-spread="@g.Spread.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                             @g.Text
                         </option>
                     }
@@ -52,6 +53,13 @@
                 </select>
                 <span asp-validation-for="Bet.TeamId" class="text-danger"></span>
             </div>
+
+            <div class="col-auto">
+                <label for="Spread" class="form-label mb-0">Spread</label>
+                <input asp-for="Bet.Spread" class="form-control form-control-sm" style="width: 110px"
+                       type="number" step="0.5" min="-60" max="60" id="Spread" required/>
+                <span asp-validation-for="Bet.Spread" class="text-danger"></span>
+            </div>
         </div>
 
         @if (!string.IsNullOrEmpty(Model.Message))
@@ -81,8 +89,8 @@
     else
     {
         <p class="fw-bold">
-            Total Payout:
-            <span class="@(Model.TotalPayout >= 0 ? "text-success" : "text-danger")">
+            Profit / Loss:
+            <span class="@(Model.TotalPayout > 0 ? "text-success" : Model.TotalPayout < 0 ? "text-danger" : "")">
                 @Model.TotalPayout.ToString("C")
             </span>
         </p>
@@ -93,9 +101,10 @@
                 <th>Date</th>
                 <th>Game</th>
                 <th>Team</th>
+                <th>Spread</th>
                 <th>Bet Size</th>
                 <th>Odds</th>
-                <th>Payout</th>
+                <th>Profit / Loss</th>
             </tr>
             </thead>
             <tbody>
@@ -105,9 +114,10 @@
                     <td data-sort="@bet.Date.Ticks">@bet.Date.ToString("d")</td>
                     <td>@bet.Game.AwayTeam.Abbreviation @@ @bet.Game.HomeTeam.Abbreviation</td>
                     <td>@bet.Team?.Abbreviation</td>
+                    <td>@(bet.TeamId == null ? "" : bet.EffectiveSpread.ToString("+0.#;-0.#;PK"))</td>
                     <td>@bet.BetSize.ToString("C")</td>
                     <td>@bet.Odds</td>
-                    <td class="@(bet.Payout >= 0 ? "text-success" : "text-danger")">@bet.Payout.ToString("C")</td>
+                    <td class="@(bet.Payout > 0 ? "text-success" : bet.Payout < 0 ? "text-danger" : "")">@bet.Payout.ToString("C")</td>
                 </tr>
             }
             </tbody>
@@ -133,12 +143,27 @@
                 document.querySelector('.select2-search__field').focus();
             });
 
+            // Start the spread at the game's line for the picked team; it stays editable to match the bet slip.
+            $teamPicker.on('change', function () {
+                const game = $('#GamePicker').find(':selected');
+                const teamId = $(this).val();
+
+                if (!teamId) {
+                    $('#Spread').val('');
+                    return;
+                }
+
+                const homeSpread = Number(game.data('spread'));
+                $('#Spread').val(teamId == game.data('home') ? homeSpread : -homeSpread);
+            });
+
             // When a game is selected, filter the team dropdown
             $('#GamePicker').on('change', function () {
                 const selected = $(this).find(':selected');
                 const homeId = selected.data('home');
                 const awayId = selected.data('away');
 
+                $('#Spread').val('');
                 $teamPicker.empty();
                 $teamPicker.append('<option value="">-- Select a Team --</option>');
 
@@ -157,10 +182,19 @@
                 }
             });
 
+            if ($('#GamePicker').val()) {
+                const team = $teamPicker.val();
+                const spread = $('#Spread').val();
+                $('#GamePicker').trigger('change');
+                $teamPicker.val(team);
+                $('#Spread').val(spread);
+            }
+
             $('button[type="reset"]').on('click', function () {
                 $('#GamePicker').val('').trigger('change');
                 $teamPicker.val('').prop('disabled', true);
                 $teamPicker.empty().append('<option value="">-- Select a game first --</option>');
+                $('#Spread').val('');
             });
         });
     </script>
