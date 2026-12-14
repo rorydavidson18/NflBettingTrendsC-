@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NflBettingTrends.Shared\NflBettingTrends.Shared.csproj" />
+    <ProjectReference Include="..\NflBettingTrends\NflBettingTrends.csproj" />
   </ItemGroup>
 
   <ItemGroup>

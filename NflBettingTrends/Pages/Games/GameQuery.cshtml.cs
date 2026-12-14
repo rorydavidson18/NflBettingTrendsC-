@@ -35,12 +35,23 @@ public class GameQuery(IGamesService gamesService) : PageModel
     public bool TotalGreaterThanOrEqualTo { get; set; }
 
     [BindProperty(SupportsGet = true)] 
-    public DateTime StartDate { get; set; } = DateTime.Parse("08/31/2020");
+    public DateTime StartDate { get; set; } = new(1999, 1, 1);
 
     [BindProperty(SupportsGet = true)]
     public DateTime EndDate { get; set; } = DateTime.Now;
 
+    [BindProperty(SupportsGet = true)]
+    public int PageNumber { get; set; } = 1;
+
+    public const int PageSize = 100;
+
+    // Every match, used for the percentages and chart.
     public List<GameEntity> Games { get; set; } = [];
+
+    // The newest-first slice shown in the table.
+    public List<GameEntity> PageGames { get; set; } = [];
+
+    public int PageCount => Math.Max(1, (int)Math.Ceiling(Games.Count / (double)PageSize));
 
     public TrendsModel Trends { get; set; } = new();
 
@@ -55,5 +66,23 @@ public class GameQuery(IGamesService gamesService) : PageModel
 
         Trends = gamesService.CalculateTrends(Games);
         AtsBins = gamesService.CalculateAtsBins(Games);
+
+        PageNumber = Math.Clamp(PageNumber, 1, PageCount);
+        PageGames = Games
+            .OrderByDescending(g => g.Date)
+            .Skip((PageNumber - 1) * PageSize)
+            .Take(PageSize)
+            .ToList();
+    }
+
+    // The current search, on another page of the table.
+    public string PageLink(int page)
+    {
+        var query = Request.Query
+            .Where(q => !string.Equals(q.Key, nameof(PageNumber), StringComparison.OrdinalIgnoreCase))
+            .SelectMany(q => q.Value, (q, value) => KeyValuePair.Create(q.Key, value))
+            .Append(KeyValuePair.Create(nameof(PageNumber), (string?)page.ToString()));
+
+        return QueryString.Create(query).Value!;
     }
 }

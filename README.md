@@ -41,7 +41,7 @@ Each bet is tied to the signed-in user's Entra object ID (`Oid`), read from thei
 
 **Function App hosting** — `NflBettingTrends.Functions` targets .NET 10 and deploys to its own Azure Function App on a Flex Consumption plan (pay-per-execution), completely separate from the web app's App Service. Background jobs run independently of web traffic and don't share compute with the site.
 
-> **Not moved yet.** Azure still runs the old app, `nfl-betting-nightly-func`, on Linux Consumption with .NET 9, which can't run this code. Follow the [migration runbook](docs/functions-flex-migration.md) before publishing.
+> The app is `nfl-betting-nightly-flex`. The old `nfl-betting-nightly-func` is stopped and disabled, kept only as a rollback; see the [migration runbook](docs/functions-flex-migration.md).
 
 ## Project structure
 
@@ -56,6 +56,7 @@ NflBettingTrends/
 │   ├── Data/                    # NflDbContext
 │   ├── Interfaces/ & Services/  # IUserBetsService, IServiceBusService, IGameResultsProcessor
 │   └── Models/                  # DTOs (insert models, Service Bus message shape)
+├── NflBettingTrends.Importer/   # Command-line game import
 ├── NflBettingTrends.Tests/      # xUnit tests (bet grading and saving, in-memory SQLite)
 ├── NflBettingTrends.Functions/  # Azure Functions (isolated worker)
 │   └── Functions/               # NightlyFunction (timer), GameResultsFunction (Service Bus)
@@ -68,6 +69,19 @@ NflBettingTrends/
 2. Web app: `dotnet run --project NflBettingTrends/NflBettingTrends.csproj`
 3. Functions app (requires [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local)): `func start` from inside `NflBettingTrends.Functions/`
 4. Tests (no Azure connection needed): `dotnet test NflBettingTrends.Tests`
+
+## Game data
+
+Scores, spreads and totals come from the [nflverse](https://github.com/nflverse/nfldata) games file (1999 onward, plus upcoming games once lines are posted). Its spreads are flipped on import so that negative means the home team is favored. A game with a 0-0 score has not been played.
+
+The nightly function imports the file and then grades bets. To import by hand, from the repository root:
+
+```bash
+dotnet run --project NflBettingTrends.Importer              # preview, saves nothing
+dotnet run --project NflBettingTrends.Importer -- --apply   # save
+```
+
+The import overwrites scores and lines on games it knows, including ones entered by hand.
 
 ## Database changes
 

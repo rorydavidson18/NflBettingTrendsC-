@@ -20,6 +20,7 @@ var host = new HostBuilder()
             context.Configuration.GetConnectionString("ServiceBus")));
 
         services
+            .AddScoped<IGameImportService, GameImportService>()
             .AddScoped<IUserBetsService, UserBetsService>()
             .AddScoped<IServiceBusService, ServiceBusService>()
             .AddScoped<IGameResultsProcessor, GameResultsProcessor>();

@@ -138,8 +138,8 @@
         </p>
     }
 
-    <p>Home Teams cover @Model.Trends.SpreadPercentage% of the time</p>
-    <p>The Over hits @Model.Trends.TotalPercentage% of the time</p>
+    <p>Home Teams cover @Model.Trends.SpreadPercentage.ToString("0.#")% of the time</p>
+    <p>The Over hits @Model.Trends.TotalPercentage.ToString("0.#")% of the time</p>
 
     <!-- ATS by spread range -->
     @if (Model.Games.Any())
@@ -186,24 +186,40 @@
             </tr>
             </thead>
             <tbody>
-            @foreach (var item in Model.Games)
+            @foreach (var item in Model.PageGames)
             {
                 <tr>
                     <td data-sort="@item.Id"><span class="badge bg-secondary">#@item.Id</span></td>
                     <td>@item.HomeTeam.Abbreviation</td>
                     <td>@item.AwayTeam.Abbreviation</td>
                     <td data-sort="@item.Date.Ticks">@item.Date</td>
-                    <td>@item.HomeScore</td>
-                    <td>@item.AwayScore</td>
+                    <td>@(item.IsPlayed ? item.HomeScore.ToString() : "")</td>
+                    <td>@(item.IsPlayed ? item.AwayScore.ToString() : "")</td>
                     <td>@item.Spread</td>
-                    <td data-sort="@item.SpreadResult">@item.SpreadResultString</td>
+                    <td data-sort="@(item.IsPlayed ? item.SpreadResult : -9999)">@item.SpreadResultString</td>
                     <td>@item.Total</td>
-                    <td data-sort="@item.TotalResult">@item.TotalResultString</td>
+                    <td data-sort="@(item.IsPlayed ? item.TotalResult : -9999)">@item.TotalResultString</td>
                     <td>@item.PlayoffGame</td>
                 </tr>
             }
             </tbody>
         </table>
+
+        <nav class="d-flex justify-content-between align-items-center mb-3" aria-label="Games pages">
+            <span class="text-muted">
+                Page @Model.PageNumber of @Model.PageCount (@Model.Games.Count games, newest first)
+            </span>
+            <span>
+                @if (Model.PageNumber > 1)
+                {
+                    <a class="btn btn-outline-secondary btn-sm" href="@Model.PageLink(Model.PageNumber - 1)">Newer</a>
+                }
+                @if (Model.PageNumber < Model.PageCount)
+                {
+                    <a class="btn btn-outline-secondary btn-sm ms-1" href="@Model.PageLink(Model.PageNumber + 1)">Older</a>
+                }
+            </span>
+        </nav>
     }
 </div>
 
@@ -237,9 +253,12 @@
                     text: text,
                     textposition: 'outside',
                     textfont: {
-                        size: 14,
+                        size: 12,
                         color: '#212529'
                     },
+                    // Keep the n= labels full size and level, even over the thinnest bars.
+                    constraintext: 'none',
+                    textangle: 0,
                     cliponaxis: false,
                     marker: {
                         color: colors,

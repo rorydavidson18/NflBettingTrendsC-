@@ -13,9 +13,10 @@ public class GamesService : IGamesService
 
     public GamesService(NflDbContext dbContext) => this.dbContext = dbContext;
 
-    public async Task<List<GameEntity>> GetGames()
+    public async Task<List<GameEntity>> GetGamesSince(DateTime date)
     {
         return await dbContext.Games
+            .Where(e => e.Date >= date)
             .Include(e => e.HomeTeam)
             .Include(e => e.AwayTeam)
             .ToListAsync();
@@ -87,6 +88,7 @@ public class GamesService : IGamesService
         //TODO make a playoff game search
 
         return await games
+            .AsNoTracking()
             .Include(e => e.HomeTeam)
             .Include(e => e.AwayTeam)
             .ToListAsync();
@@ -94,6 +96,7 @@ public class GamesService : IGamesService
 
     public TrendsModel CalculateTrends(List<GameEntity> games)
     {
+        games = games.Where(e => e.IsPlayed).ToList();
         var totalGames = games.Count;
 
         if (totalGames == 0)
@@ -142,7 +145,7 @@ public class GamesService : IGamesService
     public List<AtsBinModel> CalculateAtsBins(List<GameEntity> games)
     {
         // Pushes (SpreadResult == 0) are excluded entirely, not just counted as a non-cover.
-        var decidedGames = games.Where(e => e.SpreadResult != 0).ToList();
+        var decidedGames = games.Where(e => e.IsPlayed && e.SpreadResult != 0).ToList();
 
         return AtsBinDefinitions.Select(bin =>
         {

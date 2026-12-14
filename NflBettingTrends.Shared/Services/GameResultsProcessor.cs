@@ -25,7 +25,7 @@ public class GameResultsProcessor : IGameResultsProcessor
         {
             var game = userBet.Game;
 
-            if (game.HomeScore == 0 && game.AwayScore == 0)
+            if (!game.IsPlayed)
             {
                 // Not played yet, so nothing has been won or lost.
                 userBet.Payout = 0;

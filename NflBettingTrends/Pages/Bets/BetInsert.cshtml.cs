@@ -80,7 +80,8 @@ public class BetInsert : PageModel
             })
             .ToList();
 
-        Games = (await gamesService.GetGames())
+        // Recent and upcoming games only: the full history is thousands of options.
+        Games = (await gamesService.GetGamesSince(DateTime.Today.AddDays(-30)))
             .OrderByDescending(g => g.Date)
             .Select(g => new GameSelectItem()
             {

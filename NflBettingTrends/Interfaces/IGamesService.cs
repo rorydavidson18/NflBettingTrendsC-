@@ -5,7 +5,7 @@ namespace NflBettingTrends.Interfaces;
 
 public interface IGamesService
 {
-    public Task<List<GameEntity>> GetGames();
+    public Task<List<GameEntity>> GetGamesSince(DateTime date);
 
     public Task<List<GameEntity>> GetGames(long? gameId, string? team1, string? team2, bool? careAboutHomeAndAway,
         double? spread, bool spreadGreaterThanOrEqualTo, double? total, bool totalGreaterThanOrEqualTo, 

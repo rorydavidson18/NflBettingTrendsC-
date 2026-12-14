@@ -1,6 +1,6 @@
 # Runbook: move the Functions app to Flex Consumption (.NET 10)
 
-**Status:** not run yet. No Azure resource has been created or changed. Facts below were checked on 2026-12-13.
+**Status:** steps 1 to 5 run on 2026-12-14. `nfl-betting-nightly-flex` is live; `nfl-betting-nightly-func` is stopped and disabled, not yet removed.
 
 ## Why a new app is needed
 
