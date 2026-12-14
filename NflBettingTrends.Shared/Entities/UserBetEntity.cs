@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace NflBettingTrends.Shared.Entities;
 
@@ -11,6 +12,7 @@ public class UserBetEntity
     
     public DateTime Date { get; set; }
     
+    [Precision(18, 2)]
     public decimal BetSize { get; set; }
     
     public double Odds { get; set; }
@@ -21,6 +23,7 @@ public class UserBetEntity
     public GameEntity Game { get; set; } = null!;
     
     // Net profit or loss: winnings on a win, minus the stake on a loss, 0 for a push or an unplayed game.
+    [Precision(18, 2)]
     public decimal Payout { get; set; }
 
     // The line taken on the picked team, as shown on the bet slip: -3 means that team gave 3 points.

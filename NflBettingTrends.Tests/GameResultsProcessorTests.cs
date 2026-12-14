@@ -17,7 +17,7 @@ public sealed class GameResultsProcessorTests : IDisposable
     // gameSpread is from the home team's side: negative means the home team is favored.
     private async Task<decimal> Grade(
         int homeScore, int awayScore, double gameSpread, long? teamId,
-        double odds = -110, double? betSpread = null)
+        double odds = -110, double? betSpread = null, decimal stake = Stake)
     {
         await using (var db = database.CreateContext())
         {
@@ -35,7 +35,7 @@ public sealed class GameResultsProcessorTests : IDisposable
             {
                 Oid = TestDatabase.UserId,
                 Date = new DateTime(2026, 9, 12),
-                BetSize = Stake,
+                BetSize = stake,
                 Odds = odds,
                 Payout = Untouched,
                 Game = game,
@@ -57,6 +57,26 @@ public sealed class GameResultsProcessorTests : IDisposable
     }
 
     [Theory]
+    [InlineData(10.07, -110, 9.15)]   // 9.1545...
+    [InlineData(0.46, 150, 0.69)]
+    [InlineData(0.07, -110, 0.06)]    // 0.0636...
+    [InlineData(0.05, -200, 0.03)]    // exactly half a cent rounds up
+    public async Task Winnings_are_rounded_to_the_cent(decimal stake, double odds, decimal expected)
+    {
+        var payout = await Grade(27, 20, -3, TestDatabase.HomeTeamId, odds, stake: stake);
+
+        Assert.Equal(expected, payout);
+    }
+
+    [Fact]
+    public async Task Losing_bet_loses_the_stake_to_the_cent()
+    {
+        var payout = await Grade(27, 20, -3, TestDatabase.AwayTeamId, stake: 10.07m);
+
+        Assert.Equal(-10.07m, payout);
+    }
+
+    [Theory]
     [InlineData(-110, 90.91)]
     [InlineData(150, 150)]
     [InlineData(100, 100)]
@@ -64,7 +84,7 @@ public sealed class GameResultsProcessorTests : IDisposable
     {
         var payout = await Grade(27, 20, -3, TestDatabase.HomeTeamId, odds);
 
-        Assert.Equal(expected, Math.Round(payout, 2));
+        Assert.Equal(expected, payout);
     }
 
     [Theory]

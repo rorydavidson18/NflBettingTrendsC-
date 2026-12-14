@@ -61,13 +61,16 @@ public class GameResultsProcessor : IGameResultsProcessor
         await dbContext.SaveChangesAsync();
     }
 
-    // Winnings only; the returned stake is not profit.
+    // Winnings only; the returned stake is not profit. Rounded to the cent, halves up.
     private static decimal CalculateProfit(decimal betSize, double odds)
     {
         var oddsDecimal = (decimal)odds;
 
-        return odds < 0
-            ? betSize * (100m / Math.Abs(oddsDecimal))
-            : betSize * (oddsDecimal / 100m);
+        // Multiply before dividing, so an exact half cent is not lost to a repeating fraction.
+        var profit = odds < 0
+            ? betSize * 100m / Math.Abs(oddsDecimal)
+            : betSize * oddsDecimal / 100m;
+
+        return Math.Round(profit, 2, MidpointRounding.AwayFromZero);
     }
 }
